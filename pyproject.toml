@@ -1,0 +1,15 @@
+[project]
+name = "luxical-query-expansion"
+version = "0.1.0"
+description = "CPU-friendly query expansion with Luxical + domain priors for filings/transcripts/ESG"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "huggingface_hub>=0.28.0",
+  "luxical>=1.1.2",
+  "pyarrow>=18.0.0",
+  "tokenizers>=0.19.0",
+  "numpy>=1.26.0"
+]
+
+[tool.uv]
+package = true

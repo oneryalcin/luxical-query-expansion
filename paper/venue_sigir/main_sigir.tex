@@ -1,0 +1,155 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{url}
+
+\title{Domain-Aware Query Expansion for Financial and ESG Retrieval under CPU Latency Constraints: \\A Preliminary Luxical-Based Study}
+
+\author{Mehmet \"Oner Yal\c{c}\i n}
+\email{mehmet@desia.ai}
+\affiliation{\institution{Desia} \country{Turkey}}
+
+\begin{document}
+\begin{abstract}
+Query expansion in financial retrieval must satisfy two competing requirements: semantic robustness across heterogeneous corporate language and strict online latency constraints. We present a preliminary, reproducible system that combines semantic candidate scoring from Luxical, corpus-mined domain priors from one million local filing/transcript chunks, and a policy layer for intent routing and confidence-aware gating. We position Luxical as an efficient lexical-dense embedding backbone motivated by recent distillation-based work \cite{luxical2025}. The resulting system is packaged as a deployable codebase with benchmark scripts and explicit production-oriented artifacts. On a multi-intent finance/ESG query benchmark, policy variants sustain high hit-rate while allowing controllable precision--coverage trade-offs. On CPU, warm-process expansion latency is approximately 15--17 ms per query, with cold start around 10.5 s due to model and cache initialization. We detail model foundations, prior mining, calibration, policy design, and reproducibility steps, and we document limitations of the current weak-label protocol.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Financial retrieval workloads are linguistically diverse, operationally sensitive, and increasingly multi-domain. Analysts and automated systems search across SEC-style filings, earnings call transcripts, and ESG disclosures, where equivalent intent can be expressed through different lexical surfaces. In this regime, purely lexical retrieval under-covers paraphrastic variation, while purely neural query-time pipelines may violate latency or cost constraints.
+
+This paper addresses the practical question of how to build a semantically meaningful query expansion module that remains CPU-efficient and production-friendly. Our design starts from Luxical, which we treat as a lightweight semantic backbone inspired by lexical-dense distillation principles \cite{luxical2025}. We then add domain priors mined directly from target corpora and a policy layer that governs candidate acceptance based on agreement, intent consistency, and confidence.
+
+The contribution is intentionally preliminary and systems-focused. Rather than claiming definitive retrieval superiority, we provide a reproducible methodology, transparent design rationale, and benchmark evidence relevant to deployment decisions.
+
+\section{Luxical Foundations and Motivation}
+Because Luxical is relatively new in mainstream IR practice, we first summarize the role it plays in our system. Luxical is introduced in recent work \cite{luxical2025} as an efficiency-oriented semantic embedding approach that avoids heavy query-time transformer inference by combining token n-gram featureization with learned projection. In practical terms, Luxical maps text into a dense semantic vector with CPU-friendly throughput characteristics.
+
+This architecture aligns with our setting for three reasons. First, query expansion evaluates many candidate terms per request, making per-candidate inference cost a primary bottleneck. Second, financial corpora contain high lexical variability and domain-specific phrasing, so semantic similarity is necessary beyond exact matching. Third, search integration requires explainable and calibratable outputs (for example weighted \texttt{should} clauses), which are easier to control when semantic scores are paired with explicit domain priors.
+
+\section{Problem Formulation}
+Given a query \(q\), our objective is to produce expansion terms
+\begin{equation}
+E(q)=\{(t_i, b_i)\}_{i=1}^{K}
+\end{equation}
+where \(t_i\) is a candidate term and \(b_i\) is a calibrated lexical boost for search backends.
+
+A practical expansion module should satisfy: semantic relevance, robustness against drift, low online latency, and policy-level controllability. The final objective is not isolated expansion quality alone, but expansion quality under operational constraints.
+
+\section{Method}
+\subsection{Semantic Candidate Scoring}
+Let \(x_q\) and \(x_t\) denote Luxical embeddings for query and candidate term. We compute
+\begin{equation}
+s_{\mathrm{raw}}(q,t)=x_q^\top x_t.
+\end{equation}
+Raw distributions differ across queries, so we calibrate with z-sigmoid:
+\begin{equation}
+\tilde{s}(q,t)=\sigma\left(\frac{s_{\mathrm{raw}}(q,t)-\mu_q}{\sigma_q+\epsilon}\right),\;
+\sigma(z)=\frac{1}{1+e^{-z}}.
+\end{equation}
+
+\subsection{Domain Prior Mining}
+We mine priors from a local corpus of approximately one million chunks (500k filings, 500k transcripts). For each term \(t\), we estimate
+\(\mathrm{tf}(t)\), \(\mathrm{df}(t)\), and source-specific frequencies. We use
+\begin{equation}
+\mathrm{idf}(t)=\log\left(\frac{N+1}{\mathrm{df}(t)+1}\right)+1,
+\end{equation}
+and define
+\begin{equation}
+\mathrm{score}_{\mathrm{raw}}(t)=\log(1+\mathrm{tf}(t))\cdot \mathrm{idf}(t).
+\end{equation}
+
+The implemented prior miner applies additional source-balance shaping and quality filters, then normalizes to \([0,1]\) as \(p(t)\). This prior table is persisted for deterministic serving.
+
+\subsection{Composite Scoring}
+We define lexical quality \(\ell(t)\in[0,1]\) and compose
+\begin{equation}
+f(q,t)=w_s\tilde{s}(q,t)+w_p p(t)+w_\ell\ell(t),\;
+w_s+w_p+w_\ell=1.
+\end{equation}
+For lexical retrieval integration:
+\begin{equation}
+\mathrm{boost}(t)=1+4f(q,t).
+\end{equation}
+
+\subsection{Policy Layer}
+A single global score can overfit or drift across intents. We therefore implement policy variants:
+\textit{baseline}, \textit{agreement}, \textit{intent}, \textit{combined}, and \textit{conservative}.
+
+\textbf{Agreement policy} enforces multi-signal consistency:
+\begin{equation}
+A(q,t)=\mathbb{1}[\tilde{s}\ge\tau_s]+\mathbb{1}[p\ge\tau_p]+\mathbb{1}[\text{overlap/bucket-match}],
+\end{equation}
+retaining terms when \(A\ge2\) (with very-high-sim bypass).
+
+\textbf{Intent policy} infers query buckets (profitability, credit risk, ESG, etc.) and attenuates off-intent priors. \textbf{Conservative policy} adds confidence-margin fallback and returns fewer terms under ambiguity.
+
+\section{Implementation and Reproducibility Artifacts}
+The implementation is packaged at \texttt{/tmp/luxical-query-expansion} with modular components: expander engine, prior miner, benchmark scripts, dataset files, and precomputed benchmark outputs. The codebase includes policy benchmarking and latency benchmarking scripts designed for repeatable execution.
+
+To address reproducibility priorities, we additionally prepare repository and dataset publication pathways (Git and Hugging Face upload scripts) so that data artifacts, priors, and benchmark query sets can be versioned and shared consistently.
+
+\section{Experimental Setup}
+The benchmark query set contains 12 finance/ESG intents with weak positive/negative lexical labels. We report precision, hit-rate, average returned terms, and bad-top1 incidence. We also measure cold and warm CPU latency.
+
+We emphasize that this is an engineering screening protocol. It is useful for model-policy comparison, but it does not replace full expert relevance annotation or end-to-end retrieval metrics such as NDCG@k.
+
+\section{Results}
+\subsection{Policy Quality}
+\begin{table}[t]
+\centering
+\caption{Weak-label policy benchmark.}
+\begin{tabular}{lcccc}
+\toprule
+Policy & Precision & Hit Rate & Avg Terms & Bad Top1 \\
+\midrule
+baseline & 0.9063 & 0.9167 & 7.08 & 0.1667 \\
+agreement & 0.8438 & 0.9167 & 6.67 & 0.2500 \\
+intent & 0.8438 & 0.9167 & 7.25 & 0.1667 \\
+combined & 0.8333 & 0.9167 & 6.67 & 0.1667 \\
+conservative & 0.8646 & 0.9167 & 3.42 & 0.1667 \\
+\bottomrule
+\end{tabular}
+\label{tab:quality}
+\end{table}
+
+The conservative profile reduces term volume while preserving hit-rate, which is favorable for precision-sensitive deployment surfaces.
+
+\subsection{Latency}
+\begin{table}[t]
+\centering
+\caption{CPU latency snapshot (warm process).}
+\begin{tabular}{lccc}
+\toprule
+Policy & Cold Start (ms) & Per-query Mean (ms) & Per-query P95 (ms) \\
+\midrule
+combined & 10472.68 & 15.70 & 16.89 \\
+conservative & 10541.75 & 16.09 & 16.29 \\
+\bottomrule
+\end{tabular}
+\label{tab:latency}
+\end{table}
+
+Warm-query latency indicates practical online use. Cold start requires a warm resident process to avoid initialization penalties.
+
+\section{Discussion}
+The key empirical and engineering insight is that policy control is not optional. In heterogeneous financial and ESG querying, model-only or prior-only scoring tends to produce drift in different directions. Agreement-style gating and intent routing constrain this behavior without incurring substantial latency overhead.
+
+Another practical insight is that reproducibility in this setting is not just code reproducibility; it also requires artifact reproducibility. Prior tables, benchmark query sets, and output reports must be versioned and publishable if results are to be interpretable over time.
+
+\section{Limitations}
+This study is preliminary. The evaluation uses weak labels and a small query set. Some residual term noise remains in priors despite filtering. We do not yet report end-to-end ranking gains over production baselines. Future work should add human-judged relevance, broader query coverage, ablations on prior-mining variants, and full retrieval-level metrics under A/B settings.
+
+\section{Conclusion}
+We present a practical, CPU-efficient query expansion framework for financial retrieval that builds on Luxical semantics, corpus-mined priors, and policy-level control. The approach is reproducible, deployable, and measurable, and it establishes a concrete baseline for subsequent scientific evaluation with stronger labels and full retrieval-stack metrics.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

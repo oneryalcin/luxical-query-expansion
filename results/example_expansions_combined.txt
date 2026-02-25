@@ -1,0 +1,35 @@
+Policy: combined
+Queries: 4
+---
+Query: adjusted ebitda margin guidance
+  - adjusted ebit                raw=0.8432 sim=0.9984 prior=0.5394 lex=0.9200 final=0.9447 es_boost=4.779 bucket=profitability
+  - adjusted ebitda              raw=0.8936 sim=0.9994 prior=0.4736 lex=0.9200 final=0.9389 es_boost=4.755 bucket=profitability
+  - operating margin             raw=0.7557 sim=0.9915 prior=0.4431 lex=0.9200 final=0.9295 es_boost=4.718 bucket=profitability
+  - margin was                   raw=0.7434 sim=0.9893 prior=0.1249 lex=0.8200 final=0.8859 es_boost=4.544 bucket=profitability
+  - wide margin                  raw=0.7020 sim=0.9766 prior=0.1249 lex=0.9200 final=0.8858 es_boost=4.543 bucket=profitability
+  - operating within             raw=0.6677 sim=0.9558 prior=0.0000 lex=0.9200 final=0.8566 es_boost=4.427 bucket=profitability
+---
+Query: allowance for credit losses
+  - extra credit                 raw=0.7694 sim=0.9958 prior=0.0000 lex=0.9200 final=0.8886 es_boost=4.554 bucket=general
+  - financial losses             raw=0.7616 sim=0.9951 prior=0.0000 lex=0.9200 final=0.8881 es_boost=4.552 bucket=general
+  - full credit                  raw=0.7513 sim=0.9940 prior=0.0000 lex=0.9200 final=0.8872 es_boost=4.549 bucket=general
+  - much credit                  raw=0.7404 sim=0.9926 prior=0.0000 lex=0.9200 final=0.8861 es_boost=4.544 bucket=general
+  - losses were                  raw=0.7365 sim=0.9920 prior=0.0000 lex=0.9200 final=0.8856 es_boost=4.543 bucket=credit_risk
+  - credit where                 raw=0.7312 sim=0.9912 prior=0.0000 lex=0.9200 final=0.8850 es_boost=4.540 bucket=general
+---
+Query: scope 1 scope 2 emissions target
+  - scoped                       raw=0.8347 sim=0.9987 prior=0.0000 lex=1.0000 final=0.8989 es_boost=4.596 bucket=general
+  - full scope                   raw=0.8490 sim=0.9990 prior=0.0000 lex=0.9200 final=0.8912 es_boost=4.565 bucket=general
+  - target specific              raw=0.7333 sim=0.9900 prior=0.0000 lex=0.9200 final=0.8840 es_boost=4.536 bucket=guidance_outlook
+  - target date                  raw=0.7291 sim=0.9891 prior=0.0000 lex=0.9200 final=0.8833 es_boost=4.533 bucket=guidance_outlook
+  - easy target                  raw=0.6936 sim=0.9781 prior=0.0000 lex=0.9200 final=0.8745 es_boost=4.498 bucket=general
+  - target customers             raw=0.6833 sim=0.9733 prior=0.0000 lex=0.9200 final=0.8706 es_boost=4.483 bucket=guidance_outlook
+---
+Query: capital allocation buyback dividend
+  - capital investments          raw=0.6680 sim=0.9572 prior=0.1366 lex=0.9200 final=0.8715 es_boost=4.486 bucket=liquidity_leverage
+  - diluted share                raw=0.6658 sim=0.9555 prior=0.7190 lex=0.9200 final=0.8708 es_boost=4.483 bucket=profitability
+  - capital gain                 raw=0.6934 sim=0.9733 prior=0.0000 lex=0.9200 final=0.8706 es_boost=4.482 bucket=liquidity_leverage
+  - equity loans                 raw=0.6660 sim=0.9557 prior=0.6366 lex=0.9200 final=0.8693 es_boost=4.477 bucket=credit_risk
+  - cash management              raw=0.6823 sim=0.9671 prior=0.0000 lex=0.9200 final=0.8657 es_boost=4.463 bucket=liquidity_leverage
+  - term capital                 raw=0.6723 sim=0.9605 prior=0.0000 lex=0.9200 final=0.8604 es_boost=4.442 bucket=liquidity_leverage
+---
