@@ -100,3 +100,9 @@ Current measured snapshot:
 
 See `docs/DEPLOYMENT.md` for operational guidance.
 See `docs/BENCHMARKS.md` for interpreted benchmark results.
+
+## Data Availability
+
+- Priors are released as derived artifacts (for example `data/finance_priors_v2.tsv`).
+- Full raw-data reproducibility is limited by data access to the underlying local corpus.
+- Public reproducibility artifacts are mirrored via the Hugging Face dataset package for this project.

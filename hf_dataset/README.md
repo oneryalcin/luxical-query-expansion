@@ -28,3 +28,6 @@ This dataset package is designed to reproduce the experiments in this repository
 
 ## Notes
 This is a preliminary research artifact. Weak-label query benchmarks are provided for rapid iteration and should not be treated as a substitute for expert relevance judgments.
+
+## Data Availability
+Priors are released as derived artifacts. Full raw-data reproducibility is limited by data access to the underlying local corpus used for mining.

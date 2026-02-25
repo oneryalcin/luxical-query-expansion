@@ -146,6 +146,9 @@ Another practical insight is that reproducibility in this setting is not just co
 \section{Limitations}
 This study is preliminary. The evaluation uses weak labels and a small query set. Some residual term noise remains in priors despite filtering. We do not yet report end-to-end ranking gains over production baselines. Future work should add human-judged relevance, broader query coverage, ablations on prior-mining variants, and full retrieval-level metrics under A/B settings.
 
+\section{Data Availability}
+Priors are released as derived artifacts in the repository and companion dataset package. Full raw-data reproducibility is limited by data access constraints on the underlying local corpus used to mine these priors.
+
 \section{Conclusion}
 We present a practical, CPU-efficient query expansion framework for financial retrieval that builds on Luxical semantics, corpus-mined priors, and policy-level control. The approach is reproducible, deployable, and measurable, and it establishes a concrete baseline for subsequent scientific evaluation with stronger labels and full retrieval-stack metrics.
 

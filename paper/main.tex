@@ -187,6 +187,9 @@ conservative policies).
 \section{Limitations and Threats to Validity}
 This work has explicit limitations. The benchmark uses weak lexical labels rather than expert relevance judgments. The query set is small and may not capture full production diversity. Prior tables still contain residual noise from large heterogeneous corpora. Finally, we have not yet reported end-to-end retrieval metrics such as NDCG@k or MRR@k under full search stack integration.
 
+\section{Data Availability}
+Priors are released as derived artifacts in this repository and companion dataset package. Full raw-data reproducibility is limited by data access constraints on the underlying local corpus used for prior mining.
+
 \section{Conclusion}
 We introduced a reproducible, CPU-efficient query expansion framework that combines Luxical semantic scoring, corpus-mined priors, and policy-based reranking. Preliminary results indicate favorable warm-query latency and stable policy behavior for finance/ESG-style intents. The next scientific step is clear: move from weak-label screening to human-judged, end-to-end retrieval evaluation at larger scale, while preserving operational latency constraints.
 
