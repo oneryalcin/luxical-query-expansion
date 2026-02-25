@@ -4,6 +4,7 @@ __pycache__/
 *.pyo
 *.DS_Store
 *.egg-info/
+hf_dataset/_upload/
 paper/*.aux
 paper/*.log
 paper/*.out
